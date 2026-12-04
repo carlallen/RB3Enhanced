@@ -115,6 +115,7 @@
 #define PORT_GETSONGSHORTNAME 0x8257c498             // MetaPerformer::GetSongShortname(?) - actual name not known
 #define PORT_GAME_CT 0x8267bf30                      // Game::__ct
 #define PORT_GAME_DT 0x8267b1f0                      // Game::__dt
+#define PORT_GAME_ONGAMEENDED 0x8267a030             // Game::OnMsg(const GameEndedMsg &)
 #define PORT_GAMEGETACTIVEPLAYER 0x82678e88          // Game::GetActivePlayer
 #define PORT_OVERSHELLPARTSELECTPROVIDERRELOAD 0x82668c70 // OvershellPartSelectProvider::Reload
 #define PORT_GETBANDUSERS 0x82683b78                 // BandUserMgr::GetBandUsers

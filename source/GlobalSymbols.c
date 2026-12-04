@@ -57,6 +57,7 @@ void InitGlobalSymbols()
     SymbolConstruct(&globalSymbols.rb3e_get_track_count, "rb3e_get_track_count");
     SymbolConstruct(&globalSymbols.rb3e_get_track_type, "rb3e_get_track_type");
     SymbolConstruct(&globalSymbols.rb3e_has_track_type, "rb3e_has_track_type");
+    SymbolConstruct(&globalSymbols.rb3e_send_score, "rb3e_send_score");
 
     SymbolConstruct(&globalSymbols.blackBackground, "mod_black_background");
     SymbolConstruct(&globalSymbols.colorShuffle, "mod_color_shuffle");

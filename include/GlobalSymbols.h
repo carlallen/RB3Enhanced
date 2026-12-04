@@ -41,6 +41,7 @@ typedef struct _GlobalSymbols
     Symbol rb3e_get_track_count;
     Symbol rb3e_get_track_type;
     Symbol rb3e_has_track_type;
+    Symbol rb3e_send_score;
 
     // modifiers
     Symbol forceHopos;
