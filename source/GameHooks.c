@@ -14,7 +14,46 @@
 #include "rb3/BandUserMgr.h"
 #include "rb3/BandSongMgr.h"
 #include "rb3/MetaPerformer.h"
+#include "rb3/RockCentralGateway.h"
+#include "config.h"
 #include "rb3enhanced.h"
+#include "GameHooks.h"
+
+// the score of the player in overshell slot n, or 0 if nobody is in that slot
+#define SLOT_SCORE(n) "{if_else $rb3e_u" #n " {if_else {$rb3e_u" #n " player} {{$rb3e_u" #n " player} score} 0} 0}"
+// collects the final band score, star count and per-slot scores and sends them with rb3e_send_score
+static char ScoreSendScript[] =
+    "{if {exists band_0}"
+    " {do"
+    " ($rb3e_bp {band_0 band_performer})"
+    " ($rb3e_u0 {user_mgr get_user_from_slot 0})"
+    " ($rb3e_u1 {user_mgr get_user_from_slot 1})"
+    " ($rb3e_u2 {user_mgr get_user_from_slot 2})"
+    " ($rb3e_u3 {user_mgr get_user_from_slot 3})"
+    " {rb3e_send_score {$rb3e_bp score} {$rb3e_bp num_stars} " SLOT_SCORE(0) " " SLOT_SCORE(1) " " SLOT_SCORE(2) " " SLOT_SCORE(3) "}}}";
+
+void RB3E_SendScoreEvent(RB3E_EventScore *score)
+{
+    RB3E_SendEvent(RB3E_EVENT_SCORE, score, sizeof(RB3E_EventScore));
+}
+
+DataNode *GameOnGameEndedHook(DataNode *ret, void *theGame, void *msg)
+{
+    // Message holds a DataArray of (type result ms). MSVC puts the vtable pointer
+    // before mData, CodeWarrior puts it after.
+#ifdef RB3E_XBOX
+    DataArray *msgData = *(DataArray **)((char *)msg + 4);
+#else
+    DataArray *msgData = *(DataArray **)msg;
+#endif
+    int result = msgData->mNodes->n[2].value.intVal;
+    GameOnGameEnded(ret, theGame, msg);
+    RB3E_DEBUG("Game ended with result %i", result);
+    // only send the score when the song was actually finished (not failed, skipped, restarted or quit)
+    if (config.EnableEvents && (result == kWon || result == kWonFinale))
+        ExecuteDTA(PORT_ROCKCENTRALGATEWAY, ScoreSendScript);
+    return ret;
+}
 
 void *GameConstructHook(void *theGame) // You just lost
 {

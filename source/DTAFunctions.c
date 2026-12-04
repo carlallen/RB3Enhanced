@@ -15,6 +15,7 @@
 #include "rb3/SongMetadata.h"
 #include "rb3/BandSongMgr.h"
 #include "rb3enhanced.h"
+#include "GameHooks.h"
 #include "net.h"
 #include "version.h"
 
@@ -43,9 +44,10 @@ DataNode *DTAGetAPIVersion(DataNode *node, DataArray *args)
         API version history:
             0 - 29/09/2025 - Initial API version.
             1 - 10/11/2026 - Added song track and game gem queries.
+            2 - 03/12/2026 - Added rb3e_send_score.
     */
     node->type = INT_VALUE;
-    node->value.intVal = 1;
+    node->value.intVal = 2;
     return node;
 }
 
@@ -203,6 +205,42 @@ DataNode *DTASendModData(DataNode *node, DataArray *args)
             node->value.intVal = 1;
         }
     }
+    return node;
+}
+
+DataNode *DTASendScore(DataNode *node, DataArray *args)
+{
+    // {rb3e_send_score <band score> <stars> <slot 0 score> <slot 1 score> <slot 2 score> <slot 3 score>}
+    RB3E_EventScore score = {0};
+    DataNode *arg;
+    int values[6];
+    int i;
+    node->type = INT_VALUE;
+    node->value.intVal = 0;
+    if (args->mNodeCount != 7)
+    {
+        RB3E_MSG("rb3e_send_score requires <band score> <stars> <score 0> <score 1> <score 2> <score 3>", NULL);
+        return node;
+    }
+    for (i = 0; i < 6; i++)
+    {
+        arg = DataNodeEvaluate(&args->mNodes->n[i + 1]);
+        if (arg->type == INT_VALUE)
+            values[i] = arg->value.intVal;
+        else if (arg->type == FLOAT_VALUE)
+            values[i] = (int)arg->value.floatVal;
+        else
+        {
+            RB3E_MSG("Invalid type %i for argument %i of rb3e_send_score", arg->type, i + 1);
+            return node;
+        }
+    }
+    score.TotalScore = values[0];
+    score.Stars = (char)values[1];
+    for (i = 0; i < 4; i++)
+        score.MemberScores[i] = values[i + 2];
+    RB3E_SendScoreEvent(&score);
+    node->value.intVal = 1;
     return node;
 }
 
@@ -741,6 +779,7 @@ void AddDTAFunctions()
     DataRegisterFunc(globalSymbols.rb3e_relaunch_game, DTARelaunchGame);
     DataRegisterFunc(globalSymbols.rb3e_get_song_count, DTAGetSongCount);
     DataRegisterFunc(globalSymbols.rb3e_send_event_string, DTASendModData);
+    DataRegisterFunc(globalSymbols.rb3e_send_score, DTASendScore);
     DataRegisterFunc(globalSymbols.rb3e_get_song_name, DTAGetSongName);
     DataRegisterFunc(globalSymbols.rb3e_get_artist, DTAGetArtist);
     DataRegisterFunc(globalSymbols.rb3e_get_album, DTAGetAlbum);
