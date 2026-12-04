@@ -69,9 +69,10 @@ typedef struct _RB3E_EventPacket
 // packet that contains scoring information
 typedef struct _RB3E_EventScore
 {
-    int TotalScore;
-    int MemberScores[4];
-    char Stars;
+    int TotalScore;      // band score
+    int MemberScores[4]; // score of the player in each overshell slot, 0 if the slot is empty
+    char Stars;          // band stars (6 = gold)
+    char MemberStars[4]; // stars of the player in each overshell slot, 0 if the slot is empty
 } PACKED RB3E_EventScore;
 // packet that contains stagekit rumble data
 typedef struct _RB3E_EventStagekit

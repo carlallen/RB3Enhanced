@@ -481,6 +481,9 @@ void ApplyHooks()
     HookFunction(PORT_DATAREADFILE, &DataReadFile, &DataReadFileHook);
     HookFunction(PORT_GAME_CT, &GameConstruct, &GameConstructHook);
     HookFunction(PORT_GAME_DT, &GameDestruct, &GameDestructHook);
+#ifdef PORT_GAME_ONGAMEENDED
+    HookFunction(PORT_GAME_ONGAMEENDED, &GameOnGameEnded, &GameOnGameEndedHook);
+#endif
     HookFunction(PORT_GETSYMBOLBYGAMEORIGIN, &GetSymbolByGameOrigin, &GetSymbolByGameOriginHook);
     HookFunction(PORT_GETGAMEORIGINBYSYMBOL, &GetGameOriginBySymbol, &GetGameOriginBySymbolHook);
     HookFunction(PORT_RNDPROPANIMSETFRAME, &PropAnimSetFrame, &PropAnimSetFrameHook);

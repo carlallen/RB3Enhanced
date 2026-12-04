@@ -43,9 +43,10 @@ DataNode *DTAGetAPIVersion(DataNode *node, DataArray *args)
         API version history:
             0 - 29/09/2025 - Initial API version.
             1 - 10/11/2026 - Added song track and game gem queries.
+            2 - 04/12/2026 - Added rb3e_send_score.
     */
     node->type = INT_VALUE;
-    node->value.intVal = 1;
+    node->value.intVal = 2;
     return node;
 }
 
@@ -203,6 +204,45 @@ DataNode *DTASendModData(DataNode *node, DataArray *args)
             node->value.intVal = 1;
         }
     }
+    return node;
+}
+
+DataNode *DTASendScore(DataNode *node, DataArray *args)
+{
+    // {rb3e_send_score <band score> <band stars> <slot 0 score> <slot 0 stars> ... <slot 3 score> <slot 3 stars>}
+    RB3E_EventScore score = {0};
+    DataNode *arg;
+    int values[10];
+    int i;
+    node->type = INT_VALUE;
+    node->value.intVal = 0;
+    if (args->mNodeCount != 11)
+    {
+        RB3E_MSG("rb3e_send_score requires <band score> <band stars> then <score> <stars> for each of the 4 slots", NULL);
+        return node;
+    }
+    for (i = 0; i < 10; i++)
+    {
+        arg = DataNodeEvaluate(&args->mNodes->n[i + 1]);
+        if (arg->type == INT_VALUE)
+            values[i] = arg->value.intVal;
+        else if (arg->type == FLOAT_VALUE)
+            values[i] = (int)arg->value.floatVal;
+        else
+        {
+            RB3E_MSG("Invalid type %i for argument %i of rb3e_send_score", arg->type, i + 1);
+            return node;
+        }
+    }
+    score.TotalScore = values[0];
+    score.Stars = (char)values[1];
+    for (i = 0; i < 4; i++)
+    {
+        score.MemberScores[i] = values[2 + (i * 2)];
+        score.MemberStars[i] = (char)values[3 + (i * 2)];
+    }
+    RB3E_SendEvent(RB3E_EVENT_SCORE, &score, sizeof(score));
+    node->value.intVal = 1;
     return node;
 }
 
@@ -755,5 +795,6 @@ void AddDTAFunctions()
     DataRegisterFunc(globalSymbols.rb3e_get_track_count, DTAGetTrackCount);
     DataRegisterFunc(globalSymbols.rb3e_get_track_type, DTAGetTrackType);
     DataRegisterFunc(globalSymbols.rb3e_has_track_type, DTAHasTrackType);
+    DataRegisterFunc(globalSymbols.rb3e_send_score, DTASendScore);
     RB3E_MSG("Added DTA functions!", NULL);
 }
