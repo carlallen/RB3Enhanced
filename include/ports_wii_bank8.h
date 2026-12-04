@@ -70,7 +70,6 @@
 #define PORT_DATAREADFILE 0x80452ef0             // DataReadFile
 #define PORT_GAME_CT 0x8017d250                  // Game::__ct
 #define PORT_GAME_DT 0x8017dbd0                  // Game::__dt
-#define PORT_GAME_ONGAMEENDED 0x801817b0         // Game::OnMsg(const GameEndedMsg &)
 #define PORT_GAMEGETACTIVEPLAYER 0x8017fe40      // Game::GetActivePlayer
 #define PORT_WIINETINIT_DNSLOOKUP 0x8043f1c0     // WiiNetInit::StartDNSLookup
 // #define PORT_BUILDINSTRUMENTSELECTION 0x802478a8 // FIXME BuildInstrumentSelectionList(?) - actual name not known
