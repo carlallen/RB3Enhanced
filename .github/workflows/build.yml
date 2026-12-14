@@ -1,64 +1,11 @@
 name: Build
 
-on: [push]
-
+on:
+  push:
+    branches:
+      - dev
 jobs:
-  Wii:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    container:
-      image: docker://devkitpro/devkitppc
-      options: --cpus 2
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-        with:
-          fetch-depth: 0
-
-      - name: Install BrainSlug
-        run: | 
-          git clone -b atof https://github.com/InvoxiPlayGames/brainslug-wii.git
-          cd brainslug-wii
-          make install
-          cd ..
-
-      - name: Compile (debug)
-        run: |
-          make clean
-          make wii -j2 DEBUG=1
-
-      - name: Upload binaries (debug)
-        uses: actions/upload-artifact@v4
-        with: 
-          name: RB3Enhanced-Wii-Debug
-          path: out/RB3Enhanced.mod
-
-      - name: Compile (no-debug)
-        run: |
-          make clean
-          make wii -j2
-
-      - name: Upload binaries (no-debug)
-        uses: actions/upload-artifact@v4
-        with: 
-          name: RB3Enhanced-Wii-NoDebug
-          path: out/RB3Enhanced.mod
-
-      - name: Compile (bank8-debug)
-        run: |
-          make clean
-          make wii -j2 DEBUG=1 BANK8=1
-
-      - name: Upload binaries (bank8-debug)
-        uses: actions/upload-artifact@v4
-        with: 
-          name: RB3Enhanced-Wii-Bank8-Debug
-          path: out/RB3Enhanced.mod
-
   Xbox:
-    if: github.repository == 'RBEnhanced/RB3Enhanced'
     runs-on: windows-2022
     timeout-minutes: 10
 
@@ -84,7 +31,7 @@ jobs:
 
       - name: Upload binaries (debug)
         uses: actions/upload-artifact@v4
-        with: 
+        with:
           name: RB3Enhanced-Xbox-Debug
           path: out/RB3Enhanced.dll
 
@@ -97,6 +44,6 @@ jobs:
 
       - name: Upload binaries (no-debug)
         uses: actions/upload-artifact@v4
-        with: 
+        with:
           name: RB3Enhanced-Xbox-NoDebug
           path: out/RB3Enhanced.dll
