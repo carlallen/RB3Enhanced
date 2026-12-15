@@ -1,5 +1,5 @@
 if [ "$1" = "DEBUG" ]; then
-    SUFF="-debug"
+    SUFF="-carlallen-dev"
 else
     SUFF=""
 fi
